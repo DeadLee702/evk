@@ -2,7 +2,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::process::Command;
 
-/// Hardware trust abstractions for Z-12.
+/// Hardware trust abstractions for Z3.
 ///
 /// This module provides a small abstraction layer for platform-backed
 /// hardware attestation. Implementations can provide TPM, SGX, TrustZone, or

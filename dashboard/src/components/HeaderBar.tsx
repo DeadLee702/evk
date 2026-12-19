@@ -31,7 +31,7 @@ export function HeaderBar({
           </div>
           <div className="space-y-1">
             <h1 className="text-lg font-semibold text-gray-100">
-              Z-12 Sovereign Security Platform
+              Z3 Runtime Security Platform
             </h1>
             <div className="flex gap-4 text-xs text-gray-500">
               <span>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Z-12 Supabase persistence layer — stores scans, gauntlet runs, and audit events."""
+"""Z3 Supabase persistence layer; existing z12_* table names remain for database compatibility."""
 from __future__ import annotations
 
 import json

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Z-12 Sovereign Security Platform — Control Plane</title>
+    <title>Z3 Runtime Security Platform — Control Plane</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -66,12 +66,12 @@
             }, []);
 
             if (err) return <div className="flex h-screen items-center justify-center text-red-400">API unreachable — run: <code className="mx-2">python master_runner.py --serve</code></div>;
-            if (!data) return <div className="flex h-screen items-center justify-center">Initializing Z-12…</div>;
+            if (!data) return <div className="flex h-screen items-center justify-center">Initializing Z3…</div>;
 
             return (
                 <div className="min-h-screen p-6 max-w-6xl mx-auto">
                     <div className="text-center mb-6">
-                        <h1 className="text-4xl font-bold">Z-12 Sovereign Security Platform</h1>
+                        <h1 className="text-4xl font-bold">Z3 Runtime Security Platform</h1>
                         <div className="text-sm text-gray-400 mt-1">
                             {data.platform} v{data.version} · mode {data.mode} · last scan {new Date(data.timestamp).toLocaleString()}
                         </div>

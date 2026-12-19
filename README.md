@@ -1,33 +1,19 @@
-# Z-12: Sovereign Runtime Security Platform
+# Z3: Runtime Security Platform
 
-Status: FULLY OPERATIONAL
-
-## 🚀 Live Cloud Deployment
-
-The Z-12 platform has been rebuilt and deployed in the cloud.
-
-Live project:
-https://lovable.dev/projects/004d5056-fea2-492d-a9ea-83f57c4ca08c
-
-The cloud deployment includes:
-
-- 12-room verification gauntlet
-- EVK verification core
-- Runtime enforcement subsystems
-- Dashboard interface
-- Demo execution environment
-- Automated verification workflows
+Status: implementation in progress; production readiness and live service health are not established.
 
 ---
 
 ## Overview
 
-Z-12 is a sovereign runtime security platform designed around deterministic verification, hardened execution, and continuous compliance.
+Z3 is designed around three independent rooms: EVK verifies integrity, Gemini-Box analyzes and isolates questionable inputs, and ACM determines compliance. Esperanto carries versioned messages; Kill Vector is the enforcement mechanism.
 
 The platform combines:
 
 - EVK integrity verification
-- Multi-room defensive analysis
+- EVK integrity verification
+- Gemini-Box hardened analysis and quarantine
+- ACM adversarial compliance evaluation
 - Runtime enforcement controls
 - Compliance evaluation
 - Evidence generation
@@ -35,22 +21,17 @@ The platform combines:
 
 ---
 
-## Verification Status
+## Current implementation status
 
-Current system status:
+This repository contains the EVK Rust integrity verifier, a legacy dashboard/orchestrator, and a C Kill Vector prototype. These are not, by themselves, evidence that all Z3 rooms are integrated or that a live deployment is healthy.
 
-✅ All rooms implemented  
-✅ Core subsystems integrated  
-✅ Verification pipeline operational  
-✅ Dashboard deployment active  
-✅ Test suite passing  
-✅ Demo environment available  
+The versioned Esperanto v1 JSON Schema is in `protocol/esperanto-v1.schema.json`. `evk validate-message` checks structure only; `evk verify-message` verifies the Ed25519 signature and evidence digest against an explicitly supplied trusted public key, expected origin, and key ID. Key distribution and lifecycle remain external; see [`protocol/README.md`](protocol/README.md).
 
 ---
 
 ## Architecture
 
-Z-12 consists of:
+Z3 consists of:
 
 ### EVK Core
 
@@ -61,7 +42,7 @@ Deterministic verification engine responsible for:
 - Integrity checks
 - Evidence generation
 
-### 12-Room Gauntlet
+### Three operational rooms
 
 Defensive analysis rooms providing:
 
@@ -83,13 +64,13 @@ Runtime controls including:
 
 ## Repository Structure
 
-(keep your existing structure here)
+See the source tree and CI workflow for implementation details.
 
 ---
 
 ## Deployment
 
-The cloud deployment provides:
+When deployed and health-checked, the control plane can provide:
 
 - Interactive dashboard
 - Pipeline execution
