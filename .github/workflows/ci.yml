@@ -31,6 +31,9 @@ jobs:
       - name: Test
         run: cargo test --release --locked --verbose -- --nocapture
 
+      - name: Validate Esperanto v1 example
+        run: cargo run --release --locked --bin evk -- validate-message --message protocol/examples/analysis.json
+
   kill-vector:
     name: kill vector (C)
     runs-on: ubuntu-latest

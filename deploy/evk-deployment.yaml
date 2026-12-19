@@ -18,15 +18,15 @@ spec:
           env:
             - name: KILL_MODE
               value: "STUB"
-            - name: Z12_KILL_LOG
-              value: "/var/log/z12/kill.log"
+            - name: Z3_KILL_LOG
+              value: "/var/log/z3/kill.log"
           ports:
             - containerPort: 8000
           volumeMounts:
-            - name: z12-logs
-              mountPath: /var/log/z12
+            - name: z3-logs
+              mountPath: /var/log/z3
       volumes:
-        - name: z12-logs
+        - name: z3-logs
           emptyDir: {}
 ---
 apiVersion: v1

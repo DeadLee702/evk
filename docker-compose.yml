@@ -6,9 +6,9 @@ services:
       dockerfile: Dockerfile.evk
     environment:
       - KILL_MODE=${KILL_MODE:-STUB}
-      - Z12_KILL_LOG=/tmp/z12_kill.log
-      - Z12_GEMINI_PATH=/opt/gemini
-      - Z12_ACM_PATH=/opt/acm
+      - Z3_KILL_LOG=/tmp/z3_kill.log
+      - Z3_GEMINI_PATH=/opt/gemini
+      - Z3_ACM_PATH=/opt/acm
     volumes:
       - ./tmp:/tmp
     ports:

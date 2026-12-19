@@ -13,5 +13,5 @@ Planned direction for EVK. Items are indicative, not commitments.
 - [ ] `cargo audit` gate in CI.
 
 ## Long term
-- [ ] Integration with the wider Z-12 platform components described in the README.
+- [ ] Integration with the wider Z3 platform components described in the README.
 - [ ] Published, versioned `.evkp` format specification.

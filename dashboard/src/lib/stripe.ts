@@ -22,9 +22,9 @@ export const pricingTiers: PricingTier[] = [
     name: "Individual License",
     price: "$499",
     period: "one-time",
-    description: "Perpetual license for a single deployment of Z-12.",
+    description: "Perpetual license for a single deployment of Z3.",
     features: [
-      "Full Z-12 platform binary",
+      "Full Z3 platform binary",
       "All 12 gauntlet rooms",
       "EVK core + Gemini-Box + ACM",
       "Kill-vector enforcement",
@@ -40,9 +40,9 @@ export const pricingTiers: PricingTier[] = [
     name: "SaaS Subscription",
     price: "$99",
     period: "/month",
-    description: "Hosted Z-12 with managed updates and monitoring.",
+    description: "Hosted Z3 with managed updates and monitoring.",
     features: [
-      "Fully managed Z-12 instance",
+      "Fully managed Z3 instance",
       "Automatic security updates",
       "Dashboard with real-time telemetry",
       "Gauntlet runs on schedule",

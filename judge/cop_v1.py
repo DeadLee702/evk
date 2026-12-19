@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Z-12 Judge — COP v1  (evolved from DEC FORCE 10 "JUDGE COP_v1").
+Z3 Judge — COP v1  (evolved from DEC FORCE 10 "JUDGE COP_v1").
 
 Consumes GAUNTLET_HEALTH_REPORT.json and renders a PURA / MALPURA verdict.
 

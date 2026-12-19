@@ -13,7 +13,7 @@ export function PricingPage({ onBack, onRequireAuth, isSignedIn }: Props) {
 
   const handlePurchase = async (tier: PricingTier) => {
     if (tier.id === "consulting") {
-      window.location.href = "mailto:sales@z12.security?subject=Z-12%20Consulting%20Engagement";
+      window.location.href = "mailto:sales@z12.security?subject=Z3%20Consulting%20Engagement";
       return;
     }
 
@@ -46,7 +46,7 @@ export function PricingPage({ onBack, onRequireAuth, isSignedIn }: Props) {
             <span>&larr;</span> Back to Dashboard
           </button>
           <h1 className="text-lg font-semibold text-gray-300">
-            Z-12 Sovereign Security Platform
+            Z3 Runtime Security Platform
           </h1>
         </div>
 
@@ -144,7 +144,7 @@ export function PricingPage({ onBack, onRequireAuth, isSignedIn }: Props) {
               </h4>
               <p className="text-sm text-gray-400">
                 An individual license is a one-time purchase that gives you the
-                Z-12 binaries to run on your own infrastructure. SaaS is a
+                Z3 binaries to run on your own infrastructure. SaaS is a
                 managed, hosted instance with automatic updates and monitoring.
               </p>
             </div>

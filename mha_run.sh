@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Z-12 Master Health Assessment (MHA) driver.
+# Z3 Master Health Assessment (MHA) driver.
 #
 # Flow:
 #   mha_run.sh
@@ -19,7 +19,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPORT="${REPO_ROOT}/GAUNTLET_HEALTH_REPORT.json"
 PYTHON="${PYTHON:-python3}"
 
-echo "[MHA] Z-12 Sovereign Security Platform — Master Health Assessment"
+echo "[MHA] Z3 Runtime Security Platform — Master Health Assessment"
 echo "[MHA] repo root: ${REPO_ROOT}"
 
 # 1) Build the EVK deterministic core (skip if SKIP_BUILD=1).

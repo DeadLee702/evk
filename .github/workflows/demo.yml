@@ -1,4 +1,4 @@
-name: Z-12 Demo CI
+name: Z3 Demo CI
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   demo:
-    name: Run Z-12 demo pipeline
+    name: Run Z3 demo pipeline
     runs-on: ubuntu-latest
     env:
       # deterministic demo epoch (can be overridden)
@@ -81,5 +81,5 @@ jobs:
       - name: Run deterministic demo pipeline (bash)
         working-directory: evk
         run: |
-          chmod +x ./run_z12_pipeline.sh
-          ./run_z12_pipeline.sh
+          chmod +x ./run_z3_pipeline.sh
+          ./run_z3_pipeline.sh

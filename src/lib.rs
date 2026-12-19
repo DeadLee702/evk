@@ -1,5 +1,7 @@
 use sha2::{Digest, Sha256};
 
+pub mod esperanto;
+
 type Hash = [u8; 32];
 
 pub enum Node {

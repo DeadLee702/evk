@@ -28,7 +28,7 @@ An index of the EVK repository and what each part is for.
 
 | Path | Purpose |
 |------|---------|
-| `README.md` | Z-12 platform overview (EVK is one component). |
+| `README.md` | Z3 platform overview (EVK is one component). |
 | `ARCHITECTURE.md` | EVK design, `.evkp` bundle format, and CLI usage. |
 | `SECURITY.md` | Security policy and reporting. |
 | `CONTRIBUTING.md` | Build/test/quality gates and contribution guidelines. |

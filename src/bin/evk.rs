@@ -38,6 +38,11 @@ enum Commands {
         #[arg(long)]
         output: PathBuf,
     },
+    /// Validate the shape and core invariants of a Z3 Esperanto v1 message.
+    ValidateMessage {
+        #[arg(long)]
+        message: PathBuf,
+    },
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -208,6 +213,17 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Commands::Verify { bundle, cert } => verify(&bundle, cert),
+        Commands::ValidateMessage { message } => {
+            let bytes = fs::read(&message)
+                .with_context(|| format!("Failed to read message: {}", message.display()))?;
+            let value: Value =
+                serde_json::from_slice(&bytes).context("message is not valid JSON")?;
+            evk_lib::esperanto::validate_message(&value)
+                .map_err(anyhow::Error::msg)
+                .context("message is not a valid Z3 Esperanto v1 message")?;
+            println!("VALID: Z3 Esperanto v1 message");
+            Ok(())
+        }
         Commands::Pack {
             job,
             snapshot,

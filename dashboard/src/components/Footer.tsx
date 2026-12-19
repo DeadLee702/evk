@@ -6,7 +6,7 @@ export function Footer({ version }: { version: VersionInfo | null }) {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
         <div className="flex items-center gap-4">
           <span className="font-mono">
-            {version?.platform || "Z-12"} v{version?.version || "1.0.0"}
+            {version?.platform || "Z3"} v{version?.version || "1.0.0"}
           </span>
           {version?.components &&
             Object.entries(version.components).map(([key, val]) => (

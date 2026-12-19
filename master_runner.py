@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Z-12 Master Runner (orchestrator).
+Z3 Master Runner (orchestrator).
 
 Drives the twelve real Gauntlet rooms (``gauntlet/rooms/*.py``), each of which
 exposes ``Room.verify(payload)`` and raises ``TungstenCarbideException`` when it
@@ -212,7 +212,7 @@ def run_gauntlet(skip_evk: bool = False) -> dict:
     health_score = round(healthy / total * 100, 1) if total else 0.0
 
     return {
-        "platform": "Z-12 Sovereign Security Platform",
+        "platform": "Z3 Runtime Security Platform",
         "version": "1.0.0",
         "timestamp": _now(),
         "status": "GAUNTLET_COMPLETE",
@@ -232,7 +232,7 @@ def run_gauntlet(skip_evk: bool = False) -> dict:
 
 
 def cli(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Z-12 Master Runner")
+    parser = argparse.ArgumentParser(description="Z3 Master Runner")
     parser.add_argument("--report", default=str(REPO_ROOT / "GAUNTLET_HEALTH_REPORT.json"),
                         help="output path for GAUNTLET_HEALTH_REPORT.json")
     parser.add_argument("--skip-evk", action="store_true", help="skip the EVK Rust core check")
@@ -298,7 +298,7 @@ def serve(host: str, port: int) -> int:
         print("[MASTER] --serve requires: pip install fastapi uvicorn", file=sys.stderr)
         return 2
 
-    app = FastAPI(title="Z-12 Sovereign Security Platform")
+    app = FastAPI(title="Z3 Runtime Security Platform")
     dashboard_dir = REPO_ROOT / "dashboard"
 
     @app.get("/api/health")
@@ -331,7 +331,7 @@ def serve(host: str, port: int) -> int:
     @app.get("/api/version")
     def api_version():
         return JSONResponse({
-            "platform": "Z-12 Sovereign Security Platform",
+            "platform": "Z3 Runtime Security Platform",
             "version": "1.0.0",
             "components": {
                 "evk": "1.0.0",
@@ -395,31 +395,58 @@ def serve(host: str, port: int) -> int:
         if not p.exists():
             return JSONResponse({"error": f"file not found: {artifact_path}"}, status_code=404)
 
-        acm_bin = REPO_ROOT.parent / "adversarial-compliance-matrix" / "target" / "release" / "evk"
-        acm_result = None
-        if acm_bin.exists():
-            try:
-                proc = subprocess.run(
-                    [str(acm_bin), "verify", str(p), "--json"],
-                    capture_output=True, text=True, timeout=30,
-                )
-                if proc.returncode in (0, 1):
-                    acm_result = json.loads(proc.stdout)
-            except Exception:
-                pass
-
+        acm_bin = REPO_ROOT.parent / "adversarial-compliance-matrix" / "target" / "release" / "acm"
         analyze_bin = REPO_ROOT.parent / "gemini-box" / "target" / "release" / "analyze"
-        gemini_result = None
-        if analyze_bin.exists():
-            try:
-                proc = subprocess.run(
-                    [str(analyze_bin), str(p)],
-                    capture_output=True, text=True, timeout=30,
+        for component, binary in (("ACM", acm_bin), ("Gemini-Box", analyze_bin)):
+            if not binary.is_file():
+                return JSONResponse(
+                    {"error": f"{component} binary is not built", "path": str(binary)},
+                    status_code=503,
                 )
-                if proc.returncode == 0:
-                    gemini_result = json.loads(proc.stdout)
-            except Exception:
-                pass
+
+        try:
+            acm_proc = subprocess.run(
+                [str(acm_bin), "verify", str(p), "--json"],
+                capture_output=True, text=True, timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            return JSONResponse({"error": "ACM evaluation timed out"}, status_code=504)
+        except OSError as error:
+            return JSONResponse({"error": f"Unable to start ACM: {error}"}, status_code=503)
+        if acm_proc.returncode not in (0, 1):
+            return JSONResponse(
+                {"error": "ACM evaluation failed", "details": acm_proc.stderr.strip()},
+                status_code=502,
+            )
+        try:
+            acm_result = json.loads(acm_proc.stdout)
+        except json.JSONDecodeError as error:
+            return JSONResponse(
+                {"error": f"ACM returned invalid JSON: {error}"},
+                status_code=502,
+            )
+
+        try:
+            gemini_proc = subprocess.run(
+                [str(analyze_bin), str(p)],
+                capture_output=True, text=True, timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            return JSONResponse({"error": "Gemini-Box analysis timed out"}, status_code=504)
+        except OSError as error:
+            return JSONResponse({"error": f"Unable to start Gemini-Box: {error}"}, status_code=503)
+        if gemini_proc.returncode != 0:
+            return JSONResponse(
+                {"error": "Gemini-Box analysis failed", "details": gemini_proc.stderr.strip()},
+                status_code=502,
+            )
+        try:
+            gemini_result = json.loads(gemini_proc.stdout)
+        except json.JSONDecodeError as error:
+            return JSONResponse(
+                {"error": f"Gemini-Box returned invalid JSON: {error}"},
+                status_code=502,
+            )
 
         report = {
             "artifact_path": artifact_path,
@@ -450,7 +477,7 @@ def serve(host: str, port: int) -> int:
 
     @app.post("/api/pipeline/run")
     async def api_pipeline_run():
-        """Run the full Z-12 pipeline end-to-end: gauntlet + EVK core + enforcement check."""
+        """Run the Z3 pipeline: EVK integrity verification, room analysis, and enforcement review."""
         report = run_gauntlet()
         db.store_gauntlet_run(report)
         db.store_audit_event(
@@ -464,13 +491,13 @@ def serve(host: str, port: int) -> int:
     _COMPONENT_DEFS = [
         {"name": "EVK", "version": "1.0.0", "bin": "target/release/evk"},
         {"name": "Gemini-Box", "version": "0.1.0", "bin": None},
-        {"name": "ACM", "version": "0.1.0", "bin": None},
+        {"name": "ACM", "version": "0.1.0", "bin": "target/release/acm"},
         {"name": "Kill-Vector", "version": "1.0.0", "bin": None},
     ]
 
     @app.get("/api/components")
     def api_components():
-        """Return status of all Z-12 platform components."""
+        """Return status of all Z3 platform components."""
         components = []
         for comp in _COMPONENT_DEFS:
             status = "OPERATIONAL"
