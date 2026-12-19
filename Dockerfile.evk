@@ -1,5 +1,5 @@
 # Multi-stage build for EVK (Rust) with killswitch stub by default
-FROM rust:1.72 as builder
+FROM rust:1.85 as builder
 WORKDIR /usr/src/evk
 # Copy Cargo files first for Docker cache efficiency
 COPY Cargo.toml Cargo.lock ./

@@ -25,7 +25,7 @@ The platform combines:
 
 This repository contains the EVK Rust integrity verifier, a legacy dashboard/orchestrator, and a C Kill Vector prototype. These are not, by themselves, evidence that all Z3 rooms are integrated or that a live deployment is healthy.
 
-The versioned Esperanto v1 JSON Schema is in `protocol/esperanto-v1.schema.json`. The three repositories include the same schema and example, and each component exposes a structural message validator. Signatures still require cryptographic verification before any message can authorize enforcement; see [`protocol/README.md`](protocol/README.md).
+The versioned Esperanto v1 JSON Schema is in `protocol/esperanto-v1.schema.json`. `evk validate-message` checks structure only; `evk verify-message` verifies the Ed25519 signature and evidence digest against an explicitly supplied trusted public key, expected origin, and key ID. Key distribution and lifecycle remain external; see [`protocol/README.md`](protocol/README.md).
 
 ---
 

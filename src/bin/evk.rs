@@ -43,6 +43,19 @@ enum Commands {
         #[arg(long)]
         message: PathBuf,
     },
+    /// Verify a signed Esperanto message and its referenced evidence bytes.
+    VerifyMessage {
+        #[arg(long)]
+        message: PathBuf,
+        #[arg(long)]
+        evidence: PathBuf,
+        #[arg(long)]
+        origin: String,
+        #[arg(long)]
+        key_id: String,
+        #[arg(long)]
+        public_key_hex: String,
+    },
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -216,12 +229,41 @@ fn main() -> Result<()> {
         Commands::ValidateMessage { message } => {
             let bytes = fs::read(&message)
                 .with_context(|| format!("Failed to read message: {}", message.display()))?;
-            let value: Value =
-                serde_json::from_slice(&bytes).context("message is not valid JSON")?;
+            let value = evk_lib::esperanto::parse_message_json(&bytes)
+                .map_err(anyhow::Error::msg)
+                .context("message JSON is invalid or contains duplicate object members")?;
             evk_lib::esperanto::validate_message(&value)
                 .map_err(anyhow::Error::msg)
                 .context("message is not a valid Z3 Esperanto v1 message")?;
-            println!("VALID: Z3 Esperanto v1 message");
+            println!("STRUCTURE VALID: Z3 Esperanto v1 message (signature not verified)");
+            Ok(())
+        }
+        Commands::VerifyMessage {
+            message,
+            evidence,
+            origin,
+            key_id,
+            public_key_hex,
+        } => {
+            let message_bytes = fs::read(&message)
+                .with_context(|| format!("Failed to read message: {}", message.display()))?;
+            let value = evk_lib::esperanto::parse_message_json(&message_bytes)
+                .map_err(anyhow::Error::msg)
+                .context("message JSON is invalid or contains duplicate object members")?;
+            let evidence_bytes = fs::read(&evidence)
+                .with_context(|| format!("Failed to read evidence: {}", evidence.display()))?;
+            let verifying_key = evk_lib::esperanto::verifying_key_from_hex(public_key_hex.trim())
+                .map_err(anyhow::Error::msg)?;
+            evk_lib::esperanto::verify_message(
+                &value,
+                &evidence_bytes,
+                &origin,
+                &key_id,
+                &verifying_key,
+            )
+            .map_err(anyhow::Error::msg)
+            .context("Esperanto message verification failed")?;
+            println!("VERIFIED: signed Z3 Esperanto v1 message and evidence");
             Ok(())
         }
         Commands::Pack {

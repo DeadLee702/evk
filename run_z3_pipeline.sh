@@ -117,6 +117,30 @@ run_capture "Esperanto: ACM schema parity" "$EVK_PATH" cmp \
   "$EVK_PATH/protocol/esperanto-v1.schema.json" \
   "$ACM_PATH/protocol/esperanto-v1.schema.json"
 stages+=("Esperanto: ACM schema parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Esperanto: signed fixture parity" "$EVK_PATH" cmp \
+  "$EVK_PATH/protocol/examples/analysis.json" \
+  "$GEMINI_PATH/protocol/examples/analysis.json"
+stages+=("Esperanto: signed fixture parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Esperanto: ACM fixture parity" "$EVK_PATH" cmp \
+  "$EVK_PATH/protocol/examples/analysis.json" \
+  "$ACM_PATH/protocol/examples/analysis.json"
+stages+=("Esperanto: ACM fixture parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Esperanto: evidence fixture parity" "$EVK_PATH" cmp \
+  "$EVK_PATH/protocol/examples/analysis.evidence" \
+  "$GEMINI_PATH/protocol/examples/analysis.evidence"
+stages+=("Esperanto: evidence fixture parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Esperanto: ACM evidence parity" "$EVK_PATH" cmp \
+  "$EVK_PATH/protocol/examples/analysis.evidence" \
+  "$ACM_PATH/protocol/examples/analysis.evidence"
+stages+=("Esperanto: ACM evidence parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Esperanto: public key parity" "$EVK_PATH" cmp \
+  "$EVK_PATH/protocol/examples/analysis.pubkey.hex" \
+  "$GEMINI_PATH/protocol/examples/analysis.pubkey.hex"
+stages+=("Esperanto: public key parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Esperanto: ACM public key parity" "$EVK_PATH" cmp \
+  "$EVK_PATH/protocol/examples/analysis.pubkey.hex" \
+  "$ACM_PATH/protocol/examples/analysis.pubkey.hex"
+stages+=("Esperanto: ACM public key parity|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
 run_capture "EVK: validate Esperanto message" "$EVK_PATH" \
   "$EVK_PATH/target/release/evk" validate-message \
   --message "$EVK_PATH/protocol/examples/analysis.json"
@@ -129,6 +153,30 @@ run_capture "ACM: validate Esperanto message" "$ACM_PATH" \
   "$ACM_PATH/target/release/acm" validate-message \
   "$ACM_PATH/protocol/examples/analysis.json"
 stages+=("ACM: validate Esperanto message|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+ESPERANTO_EVIDENCE="$EVK_PATH/protocol/examples/analysis.evidence"
+ESPERANTO_PUBLIC_KEY="$(tr -d '\r\n' < "$EVK_PATH/protocol/examples/analysis.pubkey.hex")"
+run_capture "EVK: verify Esperanto signature" "$EVK_PATH" \
+  "$EVK_PATH/target/release/evk" verify-message \
+  --message "$EVK_PATH/protocol/examples/analysis.json" \
+  --evidence "$ESPERANTO_EVIDENCE" \
+  --origin Gemini-Box \
+  --key-id example-gemini-box-key \
+  --public-key-hex "$ESPERANTO_PUBLIC_KEY"
+stages+=("EVK: verify Esperanto signature|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "Gemini-Box: verify Esperanto signature" "$GEMINI_PATH" \
+  "$GEMINI_PATH/target/release/analyze" --verify-message \
+  "$GEMINI_PATH/protocol/examples/analysis.json" \
+  --evidence "$GEMINI_PATH/protocol/examples/analysis.evidence" \
+  --origin Gemini-Box \
+  --key-id example-gemini-box-key \
+  --public-key-hex "$ESPERANTO_PUBLIC_KEY"
+stages+=("Gemini-Box: verify Esperanto signature|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
+run_capture "ACM: verify Esperanto signature" "$ACM_PATH" \
+  "$ACM_PATH/target/release/acm" verify-message \
+  "$ACM_PATH/protocol/examples/analysis.json" \
+  "$ACM_PATH/protocol/examples/analysis.evidence" \
+  Gemini-Box example-gemini-box-key "$ESPERANTO_PUBLIC_KEY"
+stages+=("ACM: verify Esperanto signature|$__LAST_RC|$__LAST_OUT|$__LAST_ERR")
 
 # Stage: run Gemini-Box analyze on fixture
 GEMINI_BIN="$GEMINI_PATH/target/release/analyze"
@@ -177,7 +225,10 @@ for s in "${stages[@]}"; do
   pass_flag="false"
   if [[ "$rc" -eq 0 ]]; then pass_flag="true"; fi
   case "$name" in
-    "Esperanto:"*|*"validate Esperanto message")
+    "Esperanto:"*|*"validate Esperanto message"*)
+      if [[ "$pass_flag" != "true" ]]; then summary_esperanto="FAIL"; fi
+      ;;
+    *"verify Esperanto signature")
       if [[ "$pass_flag" != "true" ]]; then summary_esperanto="FAIL"; fi
       ;;
     "EVK:"*)
